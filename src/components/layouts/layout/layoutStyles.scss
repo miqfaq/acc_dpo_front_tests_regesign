@@ -1,0 +1,61 @@
+@import '../../../styles/variables';
+
+.layout {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: $color-background;
+
+    &__header {
+        position: relative;
+        z-index: 20;
+        flex: 0 0 72px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 34px;
+        color: $color-white;
+        background: linear-gradient(110deg, $color-blue-dark, $color-blue);
+        box-shadow: 0 4px 18px rgba(25, 71, 131, .18);
+    }
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    &__brand-title {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: .1px;
+    }
+
+    &__brand-caption {
+        margin-top: 3px;
+        color: rgba(255,255,255,.72);
+        font-size: 11px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    &__user-menu {
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    &__body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        width: 100%;
+    }
+
+    @media (max-width: 600px) {
+        &__header { flex-basis: 62px; padding: 0 16px; }
+        &__brand-title { font-size: 15px; }
+    }
+}

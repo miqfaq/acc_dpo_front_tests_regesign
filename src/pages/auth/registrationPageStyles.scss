@@ -1,0 +1,19 @@
+@import '../../styles/variables';
+
+.reg-page {
+    &__form {
+        width: min(440px, calc(100vw - 32px));
+        min-height: 390px;
+        border: 1px solid $color-border;
+        border-radius: 18px;
+        background: $color-white;
+        box-shadow: $shadow-hover;
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+    &__title { font-size: 25px; text-align: center; margin: 0; color: $color-text; }
+    &__fields { display: flex; flex-direction: column; gap: 14px; }
+    &__actions { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+}

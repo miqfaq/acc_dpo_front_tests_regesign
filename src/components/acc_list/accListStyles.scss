@@ -1,0 +1,58 @@
+.dropdown {
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    &__title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #252a34;
+        line-height: 20px;
+    }
+
+    &__subtitle {
+        font-size: 11px;
+        font-weight: 500;
+        color: #8994a8;
+        margin-top: 1px;
+        line-height: 14px;
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    &__item {
+        min-height: 36px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        padding: 0 9px;
+
+        background: #f0f3f9;
+        border-radius: 9px;
+
+        font-size: 13px;
+        font-weight: 400;
+        color: #252a34;
+
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+
+        &:hover {
+            background: #e4e9f2;
+        }
+
+        &--selected {
+            background: #dce5f5;
+            color: #315d9b;
+        }
+    }
+}

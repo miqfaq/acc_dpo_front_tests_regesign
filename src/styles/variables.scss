@@ -1,0 +1,39 @@
+// Основные цвета
+$color-background: #F5F6FA;
+$color-white: #FFFFFF;
+$color-baseblack: #252A34;
+
+// Синяя палитра
+$color-blue: #2459A6;
+$color-blue-dark: #194783;
+$color-blue-light: #DCE6F6;
+
+// Текст
+$color-text: #252A34;
+$color-text-secondary: #8994A8;
+$color-lbl: #8994A8;
+
+// Границы и разделители
+$color-border: #E8ECF2;
+$color-dirtywhite: #E8ECF2;
+$color-delimitershadow: rgba(0, 0, 0, 0.12);
+
+// Состояния
+$color-success: #269B69;
+$color-danger: #D9534F;
+$color-warning: #E5A33B;
+
+// Затемнение
+$color-underlay: rgba(0, 0, 0, 0.45);
+
+// Тени
+$shadow: 0 3px 15px rgba(30, 55, 90, 0.07);
+$shadow-hover: 0 5px 20px rgba(30, 55, 90, 0.12);
+
+// Скругления
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+
+// Анимации
+$transition: all 0.2s ease;
