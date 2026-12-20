@@ -1,0 +1,179 @@
+/* Расширяем контейнер только при отдельном открытии страницы ДПО. */
+#root:has(> .dpo-page--standalone) {
+  width: 100%;
+  max-width: none;
+  border: 0;
+}
+
+.dpo-page {
+  --dpo-bg: #f5f6fa;
+  --dpo-blue: #2459a6;
+  --dpo-blue-dark: #194783;
+  --dpo-blue-light: #dce6f6;
+  --dpo-text: #252a34;
+  --dpo-muted: #5c6b81;
+  --dpo-border: #e8ecf2;
+
+  width: 100%;
+  background: var(--dpo-bg);
+  color: var(--dpo-text);
+  color-scheme: light;
+  font: 16px/1.5 Roboto, 'Segoe UI', Arial, sans-serif;
+  text-align: left;
+  letter-spacing: normal;
+}
+
+.dpo-page--standalone {
+  min-height: 100svh;
+}
+
+.dpo-page *,
+.dpo-page *::before,
+.dpo-page *::after {
+  box-sizing: border-box;
+}
+
+.dpo-header {
+  background: linear-gradient(110deg, var(--dpo-blue-dark), var(--dpo-blue));
+  color: #fff;
+}
+
+.dpo-header__inner {
+  display: grid;
+  gap: 2px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 14px 30px;
+}
+
+.dpo-header__inner span {
+  color: #e0e9f8;
+  font-size: 13px;
+}
+
+.dpo-content {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
+
+.dpo-page h1,
+.dpo-page h2,
+.dpo-page h3,
+.dpo-page p {
+  margin: 0;
+  letter-spacing: normal;
+}
+
+.dpo-page h1,
+.dpo-page h2,
+.dpo-page h3 {
+  color: var(--dpo-text);
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dpo-page h1 { font-size: 27px; }
+.dpo-page h2 { font-size: 21px; }
+.dpo-page h3 { font-size: 18px; }
+
+.dpo-card {
+  padding: 22px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.07);
+}
+
+.dpo-intro,
+.dpo-course__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.dpo-intro .dpo-muted {
+  margin-top: 6px;
+}
+
+.dpo-muted {
+  color: var(--dpo-muted);
+  font-size: 14px;
+}
+
+.dpo-demo {
+  color: var(--dpo-blue-dark);
+  font-size: 13px;
+}
+
+.dpo-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--dpo-blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dpo-button:hover { background: var(--dpo-blue-dark); }
+.dpo-button:disabled { opacity: 0.65; cursor: default; }
+
+.dpo-button:focus-visible,
+.dpo-link:focus-visible {
+  outline: 2px solid var(--dpo-blue-dark);
+  outline-offset: 3px;
+}
+
+.dpo-results,
+.dpo-course-list,
+.dpo-course {
+  display: grid;
+  gap: 12px;
+}
+
+.dpo-course__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+
+.dpo-badge {
+  border-radius: 8px;
+  padding: 4px 9px;
+  color: var(--dpo-blue-dark);
+  background: var(--dpo-blue-light);
+  font-size: 13px;
+}
+
+.dpo-course__reason,
+.dpo-notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--dpo-bg);
+}
+
+.dpo-notice--error {
+  color: #8c2929;
+  background: #fff0f0;
+}
+
+.dpo-link {
+  justify-self: start;
+  color: var(--dpo-blue-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .dpo-header__inner { padding-inline: 16px; }
+  .dpo-content { padding: 18px 12px 28px; }
+  .dpo-card { padding: 16px; }
+  .dpo-page h1 { font-size: 23px; }
+}

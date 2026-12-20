@@ -3,9 +3,19 @@ import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
+import { DpoRecommendationsPage } from './features/dpo/DpoRecommendationsPage'
 
 function App() {
   const [count, setCount] = useState(0)
+  const path = window.location.pathname.replace(/\/+$/, '')
+
+  if (path === '/dpo') {
+    const demo =
+      import.meta.env.DEV &&
+      new URLSearchParams(window.location.search).get('demo') === '1'
+
+    return <DpoRecommendationsPage demo={demo} standalone />
+  }
 
   return (
     <>
