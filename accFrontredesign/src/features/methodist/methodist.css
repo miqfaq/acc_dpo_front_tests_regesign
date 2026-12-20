@@ -1,0 +1,109 @@
+.methodist-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.methodist-stack {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.methodist-actions,
+.methodist-range {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.methodist-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.methodist-wide { grid-column: 1 / -1; }
+
+.methodist-fields,
+fieldset.methodist-stack {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.methodist-stack legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.methodist-stack label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.methodist-stack input,
+.methodist-stack textarea,
+.methodist-stack select,
+.methodist-secondary,
+.methodist-course-item {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dpo-text);
+  font: inherit;
+}
+
+.methodist-range label {
+  flex: 1 1 85px;
+}
+
+.methodist-secondary,
+.methodist-course-item {
+  cursor: pointer;
+}
+
+.methodist-secondary:disabled,
+.methodist-course-item:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.methodist-course-item {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+
+.methodist-course-item span {
+  color: var(--dpo-muted);
+  font-size: 13px;
+}
+
+.methodist-course-item[aria-pressed='true'] {
+  border-color: var(--dpo-blue);
+  background: var(--dpo-blue-light);
+}
+
+.methodist-suggestion {
+  padding: 12px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 10px;
+  background: var(--dpo-bg);
+}
+
+@media (max-width: 760px) {
+  .methodist-layout,
+  .methodist-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

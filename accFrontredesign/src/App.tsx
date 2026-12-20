@@ -4,15 +4,20 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import './App.css'
 import { DpoRecommendationsPage } from './features/dpo/DpoRecommendationsPage'
+import { MethodistPage } from './features/methodist/MethodistPage'
 
 function App() {
   const [count, setCount] = useState(0)
   const path = window.location.pathname.replace(/\/+$/, '')
 
-  if (path === '/dpo') {
+  if (path === '/dpo' || path === '/dpo/methodist') {
     const demo =
       import.meta.env.DEV &&
       new URLSearchParams(window.location.search).get('demo') === '1'
+
+    if (path === '/dpo/methodist') {
+      return <MethodistPage demo={demo} standalone />
+    }
 
     return <DpoRecommendationsPage demo={demo} standalone />
   }

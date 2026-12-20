@@ -21,7 +21,7 @@ export class DpoApiError extends Error {
   }
 }
 
-async function requestDpo<T>(
+export async function requestDpo<T>(
   path: string,
   options: { method: 'GET' } | { method: 'POST' | 'PATCH'; body: unknown },
 ): Promise<T> {
