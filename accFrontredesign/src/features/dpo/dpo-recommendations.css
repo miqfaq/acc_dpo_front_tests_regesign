@@ -177,3 +177,41 @@
   .dpo-card { padding: 16px; }
   .dpo-page h1 { font-size: 23px; }
 }
+
+.dpo-section-switch,
+.dpo-course-actions,
+.dpo-training-record {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dpo-training-record {
+  justify-content: space-between;
+}
+
+.dpo-section-switch button {
+  border: 1px solid var(--dpo-border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--dpo-blue-dark);
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.dpo-section-switch button[aria-pressed='true'] {
+  border-color: var(--dpo-blue-light);
+  background: var(--dpo-blue-light);
+  font-weight: 600;
+}
+
+.dpo-section-switch button:disabled {
+  cursor: default;
+}
+
+.dpo-section-switch button:focus-visible {
+  outline: 2px solid var(--dpo-blue-dark);
+  outline-offset: 3px;
+}

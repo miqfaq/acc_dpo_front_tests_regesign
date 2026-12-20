@@ -1,8 +1,12 @@
 import type {
   DpoHealth,
+  Enrollment,
+  EnrollmentNextStatus,
+  EnrollmentRequest,
   Recommendation,
   RecommendationRequest,
 } from './dpo.types'
+
 
 const DPO_BASE_URL = '/api/dpo'
 
@@ -18,11 +22,11 @@ export class DpoApiError extends Error {
 
 async function requestDpo<T>(
   path: string,
-  options: { method: 'GET' } | { method: 'POST'; body: unknown },
+  options: { method: 'GET' } | { method: 'POST' | 'PATCH'; body: unknown },
 ): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' })
 
-  if (options.method === 'POST') {
+  if (options.method !== 'GET') {
     headers.set('Content-Type', 'application/json')
     headers.set('X-DPO-Request', '1')
   }
@@ -31,7 +35,7 @@ async function requestDpo<T>(
     method: options.method,
     credentials: 'same-origin',
     headers,
-    body: options.method === 'POST' ? JSON.stringify(options.body) : undefined,
+    body: options.method === 'GET' ? undefined : JSON.stringify(options.body),
   })
 
   if (!response.ok) {
@@ -60,5 +64,26 @@ export function getRecommendations(
   return requestDpo<Recommendation>('/recommendations', {
     method: 'POST',
     body,
+  })
+}
+
+export function createEnrollment(body: EnrollmentRequest): Promise<Enrollment> {
+  return requestDpo<Enrollment>('/enrollments', {
+    method: 'POST',
+    body,
+  })
+}
+
+export function listEnrollments(): Promise<Enrollment[]> {
+  return requestDpo<Enrollment[]>('/enrollments', { method: 'GET' })
+}
+
+export function updateEnrollmentStatus(
+  enrollmentId: number,
+  status: EnrollmentNextStatus,
+): Promise<Enrollment> {
+  return requestDpo<Enrollment>(`/enrollments/${enrollmentId}/status`, {
+    method: 'PATCH',
+    body: { status },
   })
 }

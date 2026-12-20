@@ -32,3 +32,21 @@ export type Recommendation = {
   total_contribution: number
   courses: RecommendedCourse[]
 }
+
+export type EnrollmentStatus = 'enrolled' | 'in_progress' | 'completed'
+export type EnrollmentNextStatus = Exclude<EnrollmentStatus, 'enrolled'>
+
+export type EnrollmentRequest = {
+  recommendation_id: number
+  course_id: number
+}
+
+export type Enrollment = {
+  id: number
+  recommendation_id: number
+  course_id: number
+  status: EnrollmentStatus
+  created_at: string
+  started_at: string | null
+  completed_at: string | null
+}

@@ -1,6 +1,10 @@
 import type { Recommendation } from '../../api/dpo.types'
 
-export const demoRecommendation: Pick<Recommendation, 'mode' | 'courses'> = {
+export const demoRecommendation: Pick<
+  Recommendation,
+  'recommendation_id' | 'mode' | 'courses'
+> = {
+  recommendation_id: 1,
   mode: 'gaps',
   courses: [
     {

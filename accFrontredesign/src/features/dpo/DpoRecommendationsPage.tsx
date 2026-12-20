@@ -2,9 +2,14 @@ import { useState } from 'react'
 import { DpoApiError, getRecommendations } from '../../api/dpo'
 import type { Recommendation, RecommendedCourse } from '../../api/dpo.types'
 import { demoRecommendation } from './demoRecommendation'
+import { MyTraining } from './MyTraining'
+import { useTraining } from './useTraining'
 import './dpo-recommendations.css'
 
-type RecommendationResult = Pick<Recommendation, 'mode' | 'courses'>
+type RecommendationResult = Pick<
+  Recommendation,
+  'recommendation_id' | 'mode' | 'courses'
+>
 
 type ViewState =
   | { status: 'idle' }
@@ -39,7 +44,17 @@ function getErrorMessage(error: unknown): string {
   return 'Не удалось получить подбор. Проверьте соединение и попробуйте ещё раз.'
 }
 
-function CourseCard({ course }: { course: RecommendedCourse }) {
+function CourseCard({
+  course,
+  enrolled,
+  busy,
+  onEnroll,
+}: {
+  course: RecommendedCourse
+  enrolled: boolean
+  busy: boolean
+  onEnroll: () => void
+}) {
   return (
     <article className="dpo-card dpo-course">
       <div className="dpo-course__heading">
@@ -70,14 +85,25 @@ function CourseCard({ course }: { course: RecommendedCourse }) {
         </p>
       )}
 
-      <a
-        className="dpo-link"
-        href={course.url}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Открыть курс ↗
-      </a>
+      <div className="dpo-course-actions">
+        <a
+          className="dpo-link"
+          href={course.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Открыть курс ↗
+        </a>
+
+        <button
+          className="dpo-button"
+          type="button"
+          disabled={enrolled || busy}
+          onClick={onEnroll}
+        >
+          {enrolled ? 'Вы записаны' : 'Записаться'}
+        </button>
+      </div>
     </article>
   )
 }
@@ -87,12 +113,28 @@ export function DpoRecommendationsPage({
   standalone = false,
 }: PageProps) {
   const [view, setView] = useState<ViewState>({ status: 'idle' })
+  const [section, setSection] = useState<'recommendations' | 'training'>(
+    'recommendations',
+  )
+  const [courseTitles, setCourseTitles] = useState<Record<number, string>>({})
+  const training = useTraining(demo)
+
+  function openTraining() {
+    setSection('training')
+    void training.refresh()
+  }
 
   async function loadRecommendations() {
     setView({ status: 'loading' })
 
     try {
       const result = demo ? demoRecommendation : await getRecommendations()
+      setCourseTitles((previous) => ({
+        ...previous,
+        ...Object.fromEntries(
+          result.courses.map((course) => [course.course_id, course.title]),
+        ),
+      }))
       setView({ status: 'success', result })
     } catch (error) {
       setView({ status: 'error', message: getErrorMessage(error) })
@@ -102,7 +144,7 @@ export function DpoRecommendationsPage({
   return (
     <section
       className={standalone ? 'dpo-page dpo-page--standalone' : 'dpo-page'}
-      aria-labelledby="dpo-page-title"
+      aria-label="Дополнительное профессиональное образование"
     >
       {standalone && (
         <header className="dpo-header">
@@ -114,60 +156,113 @@ export function DpoRecommendationsPage({
       )}
 
       <div className="dpo-content">
-        <div className="dpo-card dpo-intro">
-          <div>
-            <h1 id="dpo-page-title">Подбор курсов</h1>
-            <p className="dpo-muted">
-              Подберём курсы по результатам вашей аккредитации.
-            </p>
-            {demo && <p className="dpo-demo">Деморежим · пример выдачи</p>}
-          </div>
-
+        <div className="dpo-section-switch" role="group" aria-label="Раздел ДПО">
           <button
-            className="dpo-button"
             type="button"
-            disabled={view.status === 'loading'}
-            onClick={loadRecommendations}
+            aria-pressed={section === 'recommendations'}
+            disabled={training.busy}
+            onClick={() => setSection('recommendations')}
           >
-            {view.status === 'loading' ? 'Подбираем…' : 'Получить подбор'}
+            Подбор курсов
+          </button>
+          <button
+            type="button"
+            aria-pressed={section === 'training'}
+            disabled={training.busy}
+            onClick={openTraining}
+          >
+            Моё обучение
           </button>
         </div>
 
-        {view.status === 'loading' && (
-          <p className="dpo-muted" role="status">
-            Проверяем профиль и ищем подходящие курсы.
-          </p>
-        )}
-
-        {view.status === 'error' && (
+        {training.error && (
           <p className="dpo-notice dpo-notice--error" role="alert">
-            {view.message}
+            {training.error}
           </p>
         )}
 
-        {view.status === 'success' && (
-          <section className="dpo-results" aria-labelledby="dpo-results-title">
-            <h2 id="dpo-results-title">Результаты подбора</h2>
-            <p className="dpo-muted" role="status">
-              {view.result.mode === 'growth'
-                ? 'Режим: дальнейшее развитие'
-                : 'Режим: устранение пробелов'}
-              {' · '}
-              Курсов: {view.result.courses.length}
-            </p>
-
-            {view.result.courses.length === 0 ? (
-              <p className="dpo-notice">
-                Сейчас в каталоге нет подходящих курсов для вашего профиля.
-              </p>
-            ) : (
-              <div className="dpo-course-list">
-                {view.result.courses.map((course) => (
-                  <CourseCard key={course.course_id} course={course} />
-                ))}
+        {section === 'training' ? (
+          <MyTraining
+            records={training.records}
+            courseTitles={courseTitles}
+            loaded={training.loaded}
+            busy={training.busy}
+            onRefresh={() => void training.refresh()}
+            onChangeStatus={(record, status) =>
+              void training.changeStatus(record, status)
+            }
+          />
+        ) : (
+          <>
+            <div className="dpo-card dpo-intro">
+              <div>
+                <h1 id="dpo-page-title">Подбор курсов</h1>
+                <p className="dpo-muted">
+                  Подберём курсы по результатам вашей аккредитации.
+                </p>
+                {demo && <p className="dpo-demo">Деморежим · пример выдачи</p>}
               </div>
+
+              <button
+                className="dpo-button"
+                type="button"
+                disabled={view.status === 'loading'}
+                onClick={() => void loadRecommendations()}
+              >
+                {view.status === 'loading' ? 'Подбираем…' : 'Получить подбор'}
+              </button>
+            </div>
+
+            {view.status === 'loading' && (
+              <p className="dpo-muted" role="status">
+                Проверяем профиль и ищем подходящие курсы.
+              </p>
             )}
-          </section>
+
+            {view.status === 'error' && (
+              <p className="dpo-notice dpo-notice--error" role="alert">
+                {view.message}
+              </p>
+            )}
+
+            {view.status === 'success' && (
+              <section className="dpo-results" aria-labelledby="dpo-results-title">
+                <h2 id="dpo-results-title">Результаты подбора</h2>
+                <p className="dpo-muted" role="status">
+                  {view.result.mode === 'growth'
+                    ? 'Режим: дальнейшее развитие'
+                    : 'Режим: устранение пробелов'}
+                  {' · '}
+                  Курсов: {view.result.courses.length}
+                </p>
+
+                {view.result.courses.length === 0 ? (
+                  <p className="dpo-notice">
+                    Сейчас в каталоге нет подходящих курсов для вашего профиля.
+                  </p>
+                ) : (
+                  <div className="dpo-course-list">
+                    {view.result.courses.map((course) => (
+                      <CourseCard
+                        key={course.course_id}
+                        course={course}
+                        enrolled={training.records.some(
+                          (record) => record.course_id === course.course_id,
+                        )}
+                        busy={training.busy}
+                        onEnroll={() =>
+                          void training.enroll({
+                            recommendation_id: view.result.recommendation_id,
+                            course_id: course.course_id,
+                          })
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
         )}
       </div>
     </section>
