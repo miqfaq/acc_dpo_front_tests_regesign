@@ -3,6 +3,7 @@ import type {
   EnrollmentNextStatus,
   EnrollmentStatus,
 } from '../../api/dpo.types'
+import { CourseReassessment } from './CourseReassessment'
 
 const statusLabels: Record<EnrollmentStatus, string> = {
   enrolled: 'Записан',
@@ -15,6 +16,7 @@ type MyTrainingProps = {
   courseTitles: Record<number, string>
   loaded: boolean
   busy: boolean
+  demo: boolean
   onRefresh: () => void
   onChangeStatus: (
     record: Enrollment,
@@ -27,6 +29,7 @@ export function MyTraining({
   courseTitles,
   loaded,
   busy,
+  demo,
   onRefresh,
   onChangeStatus,
 }: MyTrainingProps) {
@@ -86,6 +89,14 @@ export function MyTraining({
               >
                 Завершить
               </button>
+            )}
+
+            {record.status === 'completed' && (
+              <CourseReassessment
+                record={record}
+                demo={demo}
+                disabled={busy}
+              />
             )}
           </article>
         ))}

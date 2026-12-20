@@ -215,3 +215,45 @@
   outline: 2px solid var(--dpo-blue-dark);
   outline-offset: 3px;
 }
+
+.dpo-reassessment {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+
+.dpo-reassessment > .dpo-button {
+  justify-self: start;
+}
+
+.dpo-reassessment__result {
+  padding: 12px 14px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 10px;
+  background: var(--dpo-bg);
+}
+
+.dpo-reassessment__result h4 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.dpo-reassessment__skills {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dpo-reassessment__skill + .dpo-reassessment__skill {
+  padding-top: 10px;
+  border-top: 1px solid var(--dpo-border);
+}
+
+.dpo-reassessment__numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+}

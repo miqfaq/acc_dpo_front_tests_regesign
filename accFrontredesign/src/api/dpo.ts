@@ -3,6 +3,7 @@ import type {
   Enrollment,
   EnrollmentNextStatus,
   EnrollmentRequest,
+  Reassessment,
   Recommendation,
   RecommendationRequest,
 } from './dpo.types'
@@ -85,5 +86,13 @@ export function updateEnrollmentStatus(
   return requestDpo<Enrollment>(`/enrollments/${enrollmentId}/status`, {
     method: 'PATCH',
     body: { status },
+  })
+}
+
+export function getEnrollmentReassessment(
+  enrollmentId: number,
+): Promise<Reassessment> {
+  return requestDpo<Reassessment>(`/enrollments/${enrollmentId}/reassessment`, {
+    method: 'GET',
   })
 }

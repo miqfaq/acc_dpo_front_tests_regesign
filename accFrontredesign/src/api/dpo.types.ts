@@ -50,3 +50,25 @@ export type Enrollment = {
   started_at: string | null
   completed_at: string | null
 }
+
+export type SkillReassessmentStatus =
+  | 'ready'
+  | 'awaiting_retest'
+  | 'no_baseline'
+  | 'no_current_skill'
+
+export type SkillReassessment = {
+  skill: string
+  status: SkillReassessmentStatus
+  before_level: number | null
+  after_level: number | null
+  delta: number | null
+  reassessed_at: string | null
+}
+
+export type Reassessment = {
+  enrollment_id: number
+  course_id: number
+  completed_at: string
+  skills: SkillReassessment[]
+}

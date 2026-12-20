@@ -187,6 +187,7 @@ export function DpoRecommendationsPage({
             courseTitles={courseTitles}
             loaded={training.loaded}
             busy={training.busy}
+            demo={demo}
             onRefresh={() => void training.refresh()}
             onChangeStatus={(record, status) =>
               void training.changeStatus(record, status)
