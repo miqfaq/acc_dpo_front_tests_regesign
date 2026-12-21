@@ -1,0 +1,129 @@
+.site-shell { min-height: 100svh; }
+
+.site-header {
+  color: #fff;
+  background: linear-gradient(110deg, #194783, #2459a6);
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.12);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  min-height: 68px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 24px;
+}
+
+.site-brand {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-brand span { color: #e0e9f8; font-size: 12px; }
+
+.site-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.site-menu a {
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-menu a:hover,
+.site-menu a[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.site-user { margin-left: auto; font-size: 14px; }
+
+.site-content {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+.site-content--login { max-width: 500px; }
+
+.site-card {
+  padding: 24px;
+  border: 1px solid #e8ecf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 15px rgba(30, 55, 90, 0.07);
+}
+
+.site-card h1 { margin: 0 0 6px; font-size: 26px; }
+.site-muted { margin: 0; color: #5c6b81; }
+
+.site-form,
+.site-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.site-form { gap: 14px; margin-top: 18px; }
+
+.site-form input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+}
+
+.site-button {
+  justify-self: start;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #2459a6;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site-button:hover { background: #194783; }
+.site-button:disabled { opacity: 0.65; cursor: default; }
+.site-error { color: #8c2929; }
+.site-link { color: #194783; }
+
+.site-profile-name {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f5f6fa;
+  font-weight: 700;
+}
+
+.site-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 14px 0 0;
+}
+
+.site-profile-grid > div {
+  padding: 10px 0;
+  border-bottom: 1px solid #e8ecf2;
+}
+
+.site-profile-grid dt { color: #5c6b81; font-size: 13px; }
+.site-profile-grid dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .site-header__inner { padding-inline: 14px; }
+  .site-user { margin-left: 0; }
+  .site-content { padding: 18px 12px; }
+  .site-card { padding: 16px; }
+  .site-profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
