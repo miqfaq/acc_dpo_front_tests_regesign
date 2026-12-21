@@ -5,18 +5,23 @@ import viteLogo from './assets/vite.svg'
 import './App.css'
 import { DpoRecommendationsPage } from './features/dpo/DpoRecommendationsPage'
 import { MethodistPage } from './features/methodist/MethodistPage'
+import { HrReportPage } from './features/hr/HrReportPage'
 
 function App() {
   const [count, setCount] = useState(0)
   const path = window.location.pathname.replace(/\/+$/, '')
 
-  if (path === '/dpo' || path === '/dpo/methodist') {
+  if (path === '/dpo' || path === '/dpo/methodist' || path === '/dpo/hr') {
     const demo =
       import.meta.env.DEV &&
       new URLSearchParams(window.location.search).get('demo') === '1'
 
     if (path === '/dpo/methodist') {
       return <MethodistPage demo={demo} standalone />
+    }
+
+    if (path === '/dpo/hr') {
+      return <HrReportPage demo={demo} standalone />
     }
 
     return <DpoRecommendationsPage demo={demo} standalone />
