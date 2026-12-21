@@ -1,5 +1,6 @@
 const API = '/api/accreditation'
 
+
 export type SessionProfile = {
   uid: string
   role: string
@@ -22,7 +23,7 @@ export class AuthApiError extends Error {
   }
 }
 
-async function request(path: string, options: RequestInit = {}) {
+export async function request(path: string, options: RequestInit = {}) {
   const response = await fetch(`${API}${path}`, {
     ...options,
     credentials: 'same-origin',

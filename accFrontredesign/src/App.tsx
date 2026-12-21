@@ -1,3 +1,4 @@
+import { AccreditationPage } from './features/accreditation/AccreditationPage'
 import { DpoRecommendationsPage } from './features/dpo/DpoRecommendationsPage'
 import { HrReportPage } from './features/hr/HrReportPage'
 import { MethodistPage } from './features/methodist/MethodistPage'
@@ -10,6 +11,7 @@ export default function App() {
     new URLSearchParams(window.location.search).get('demo') === '1'
 
   if (demo) {
+    if (path === '/accreditation') return <AccreditationPage demo />
     if (path === '/dpo') return <DpoRecommendationsPage demo standalone />
     if (path === '/dpo/methodist') return <MethodistPage demo standalone />
     if (path === '/dpo/hr') return <HrReportPage demo standalone />

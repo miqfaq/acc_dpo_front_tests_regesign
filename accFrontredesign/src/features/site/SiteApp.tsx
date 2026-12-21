@@ -4,6 +4,7 @@ import { DpoRecommendationsPage } from '../dpo/DpoRecommendationsPage'
 import { HrReportPage } from '../hr/HrReportPage'
 import { MethodistPage } from '../methodist/MethodistPage'
 import './site.css'
+import { AccreditationPage } from '../accreditation/AccreditationPage'
 
 type SessionView =
   | { status: 'loading' }
@@ -13,6 +14,7 @@ type SessionView =
 
 const employeeLinks = [
   { href: '/profile', label: 'Личный кабинет' },
+  { href: '/accreditation', label: 'Аккредитация' },
   { href: '/dpo', label: 'Подбор и обучение' },
 ]
 
@@ -268,6 +270,8 @@ export function SiteApp({ path }: { path: string }) {
     )
   } else if (activePath === '/profile') {
     page = <ProfilePage profile={profile} />
+  } else if (activePath === '/accreditation') {
+    page = <AccreditationPage />
   } else if (activePath === '/dpo') {
     page = <DpoRecommendationsPage />
   } else if (activePath === '/dpo/methodist') {

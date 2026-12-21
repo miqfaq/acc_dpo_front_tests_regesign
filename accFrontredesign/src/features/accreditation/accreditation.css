@@ -1,0 +1,62 @@
+.accreditation-stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.accreditation-skill,
+.accreditation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.accreditation-skill {
+  justify-content: space-between;
+  padding: 14px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 10px;
+  background: var(--dpo-bg);
+}
+
+.accreditation-question {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 10px;
+}
+
+.accreditation-question legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.accreditation-question label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.accreditation-question input {
+  margin-top: 5px;
+  accent-color: var(--dpo-blue);
+}
+
+.accreditation-secondary {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dpo-blue-dark);
+  font: inherit;
+  cursor: pointer;
+}
+
+.accreditation-secondary:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
