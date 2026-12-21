@@ -25,6 +25,17 @@ export const demoCompetencies: Competency[] = [
       },
     ],
   },
+  {
+    code: 'SQL',
+    name: 'Работа с реляционными БД',
+    direction: 'BACKEND',
+    skills: [
+      {
+        code: 'SELECT_FILTER',
+        name: 'Выборка и фильтрация',
+      },
+    ],
+  },
 ]
 
 const baseQuestion = {
@@ -53,6 +64,22 @@ export const demoQuestions: TestQuestion[] = [
       { answer_id: '00000000-0000-4000-8000-000000000824', answer_text: 'list' },
       { answer_id: '00000000-0000-4000-8000-000000000825', answer_text: 'dict' },
       { answer_id: '00000000-0000-4000-8000-000000000826', answer_text: 'tuple' },
+    ],
+  },
+]
+
+export const demoSqlQuestions: TestQuestion[] = [
+  {
+    difficulty: 1,
+    direction: 'BACKEND',
+    skill: 'SQL',
+    ability: 'SELECT_FILTER',
+    question_id: '00000000-0000-4000-8000-000000000831',
+    question_text: 'Какое ключевое слово SQL задаёт условие фильтрации строк?',
+    answer_list: [
+      { answer_id: '00000000-0000-4000-8000-000000000841', answer_text: 'WHERE' },
+      { answer_id: '00000000-0000-4000-8000-000000000842', answer_text: 'ORDER BY' },
+      { answer_id: '00000000-0000-4000-8000-000000000843', answer_text: 'SELECT' },
     ],
   },
 ]

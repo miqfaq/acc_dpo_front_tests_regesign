@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { AuthApiError } from '../../api/accreditationAuth'
 import {
+  createAccreditation,
   findCompetency,
   getCompetencies,
   getTestQuestions,
@@ -13,10 +14,12 @@ import {
   type SelectedAnswers,
   type TestQuestion,
 } from '../../api/accreditationTests'
+import { AccreditationForm } from './AccreditationForm'
 import {
   demoAccreditation,
   demoCompetencies,
   demoQuestions,
+  demoSqlQuestions,
 } from './demoAccreditation'
 import '../dpo/dpo-recommendations.css'
 import './accreditation.css'
@@ -49,6 +52,8 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [refreshRequired, setRefreshRequired] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -80,12 +85,85 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
       ?? record.skill
   }
 
+  const availableCompetencies = dictionary.filter((item) =>
+    item.direction.toUpperCase() === 'BACKEND' &&
+    !records.some((record) =>
+      findCompetency(dictionary, record.skill, record.direction)?.code === item.code,
+    ),
+  )
+
+  async function addSkill(
+    competency: Competency,
+    target: number,
+    selfRating: number,
+  ): Promise<boolean> {
+    if (busy || refreshRequired) return false
+
+    setBusy(true)
+    setError('')
+    setNotice('')
+
+    try {
+      if (demo) {
+        const record: Accreditation = {
+          uid: crypto.randomUUID(),
+          direction: competency.direction,
+          skill: competency.code,
+          self_rating: selfRating,
+          target,
+          rating: 1,
+        }
+        setRecords((previous) => [...previous, record])
+      } else {
+        await createAccreditation(competency, target, selfRating)
+
+        const fresh = await listAccreditations()
+        setRecords(fresh)
+
+        const added = fresh.some((record) =>
+          findCompetency(dictionary, record.skill, record.direction)?.code === competency.code,
+        )
+
+        if (!added) {
+          throw new Error('Новый навык пока не появился в списке.')
+        }
+      }
+
+      setNotice(`Навык «${competency.name}» добавлен. Можно начать тест.`)
+      return true
+    } catch (reason) {
+      setError(messageOf(reason))
+      setRefreshRequired(!demo)
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function refreshSkills() {
+    setBusy(true)
+    setError('')
+    setNotice('')
+
+    try {
+      setRecords(await listAccreditations())
+      setRefreshRequired(false)
+    } catch (reason) {
+      setError(messageOf(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function start(record: Accreditation) {
     setBusy(true)
     setError('')
+    setNotice('')
 
     try {
-      const questions = demo ? demoQuestions : await getTestQuestions(record.uid)
+      const questions = demo
+        ? (record.skill === 'SQL' ? demoSqlQuestions : demoQuestions)
+        : await getTestQuestions(record.uid)
 
       if (questions.length === 0) {
         setError('Сервис пока не выдал вопросы по этому навыку.')
@@ -188,6 +266,7 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
 
           {busy && <p className="dpo-muted" role="status">Подождите…</p>}
           {error && <p className="dpo-notice dpo-notice--error" role="alert">{error}</p>}
+          {notice && <p role="status">{notice}</p>}
 
           {result ? (
             <div className="accreditation-stack">
@@ -255,6 +334,24 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
           ) : (
             <div className="accreditation-stack">
               <p className="dpo-muted">Выберите навык, по которому хотите пройти тест.</p>
+              {refreshRequired ? (
+                <div className="accreditation-actions">
+                  <button
+                    className="accreditation-secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void refreshSkills()}
+                  >
+                    Обновить список навыков
+                  </button>
+                </div>
+              ) : availableCompetencies.length > 0 ? (
+                <AccreditationForm
+                  options={availableCompetencies}
+                  disabled={busy}
+                  onCreate={addSkill}
+                />
+              ) : null}
               {!busy && !error && records.length === 0 && (
                 <p className="dpo-notice">В вашем профиле пока нет навыков для тестирования.</p>
               )}

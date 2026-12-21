@@ -60,3 +60,42 @@
   opacity: 0.65;
   cursor: default;
 }
+
+.accreditation-form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--dpo-border);
+  border-radius: 10px;
+}
+
+.accreditation-form legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.accreditation-form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+
+.accreditation-form-fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.accreditation-form-fields :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e3;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}

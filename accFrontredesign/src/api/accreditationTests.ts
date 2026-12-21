@@ -57,7 +57,7 @@ export type AttemptBody = {
   questions: SubmittedQuestion[]
 }
 
-const targetNames: Record<number, string> = {
+export const targetNames: Record<number, string> = {
   39: 'Начальный',
   69: 'Базовый',
   89: 'Уверенный',
@@ -83,6 +83,37 @@ export function listAccreditations(): Promise<Accreditation[]> {
 
 export function getCompetencies(): Promise<Competency[]> {
   return readArray<Competency>('/profile/getAccType')
+}
+
+export async function createAccreditation(
+  competency: Competency,
+  target: number,
+  selfRating: number,
+): Promise<void> {
+  const targetName = targetNames[target]
+
+  if (competency.direction.toUpperCase() !== 'BACKEND' || !targetName) {
+    throw new Error('Выберите навык Backend и один из доступных уровней цели.')
+  }
+
+  if (!Number.isInteger(selfRating) || selfRating < 1 || selfRating > 100) {
+    throw new Error('Укажите самооценку целым числом от 1 до 100.')
+  }
+
+  const response = await requestAccreditation('/profile/addAcc', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      direction: 'Backend',
+      skill: competency.name,
+      target: targetName,
+      self_rating: selfRating,
+    }),
+  })
+
+  if (response.status === 204) {
+    throw new Error('Сервис не подтвердил создание аккредитации. Проверьте профиль.')
+  }
 }
 
 export function getTestQuestions(accreditationId: string): Promise<TestQuestion[]> {
