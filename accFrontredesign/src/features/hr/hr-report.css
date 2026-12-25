@@ -69,20 +69,59 @@
 }
 
 .hr-table th { background: var(--dpo-bg); }
+.hr-mobile-list { display: none; }
 .hr-table tbody tr:last-child td { border-bottom: 0; }
 
 .hr-user-id {
   display: inline-block;
   max-width: 17ch;
   overflow-wrap: anywhere;
-  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
 
 @media (max-width: 900px) {
   .hr-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hr-table-wrap { display: none; }
+  .hr-mobile-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hr-mobile-list > li {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--dpo-border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .hr-mobile-list dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    width: 100%;
+    margin: 0;
+    font-size: 14px;
+  }
+  .hr-mobile-list dt { color: #5c6b81; }
+  .hr-mobile-list dd { margin: 0; }
+  .hr-mobile-list__employee { grid-column: 1 / -1; }
 }
 
 @media (max-width: 540px) {
   .hr-filters { grid-template-columns: minmax(0, 1fr); }
+}
+.hr-export__button { display: inline-flex; align-items: center; gap: 7px; }
+
+.hr-export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
 }

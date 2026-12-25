@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { DpoApiError } from '../../api/dpo'
 import {
   catalogApi,
@@ -15,6 +15,7 @@ import { CourseEditor } from './CourseEditor'
 import { createDemoCatalog } from './demoCatalog'
 import '../dpo/dpo-recommendations.css'
 import './methodist.css'
+import { SiteBrand } from '../site/SiteBrand'
 
 const initialQuery: CatalogQuery = { status: '', q: '', offset: 0 }
 
@@ -33,7 +34,7 @@ const suggestionStatuses: Record<MarkupSuggestion['status'], string> = {
 function errorMessage(error: unknown): string {
   if (error instanceof DpoApiError) {
     if (error.status === 401) return 'Войдите в систему под аккаунтом методиста.'
-    if (error.status === 403) return 'Кабинет доступен только методисту.'
+    if (error.status === 403) return 'Кабинет доступен методисту и администратору.'
     if (error.status === 422) return 'ДПО отклонил данные. Проверьте поля и диапазоны.'
   }
 
@@ -50,9 +51,11 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
   const [query, setQuery] = useState(initialQuery)
   const [page, setPage] = useState<CatalogPage | null>(null)
   const [course, setCourse] = useState<CatalogCourse | null>(null)
+  const [showMobileEditor, setShowMobileEditor] = useState(false)
   const [editorRevision, setEditorRevision] = useState(0)
   const [suggestions, setSuggestions] = useState<MarkupSuggestion[]>([])
   const [file, setFile] = useState<File | null>(null)
+  const importInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -103,6 +106,7 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
     const [details, items] = await Promise.all([api.get(id), api.listSuggestions(id)])
     showCourse(details)
     setSuggestions(items)
+    setShowMobileEditor(true)
   }
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -205,13 +209,12 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
       {standalone && (
         <header className="dpo-header">
           <div className="dpo-header__inner">
-            <strong>Accreditation Zone</strong>
-            <span>Платформа профессионального развития</span>
+            <SiteBrand />
           </div>
         </header>
       )}
 
-      <div className="dpo-content">
+      <div className="dpo-content dpo-content--wide">
         <div className="dpo-card methodist-stack">
           <div>
             <h1 id="methodist-title">Каталог курсов</h1>
@@ -219,16 +222,26 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
             {demo && <p className="dpo-demo">Деморежим · изменения не сохраняются в ДПО</p>}
           </div>
 
-          <form className="methodist-actions" onSubmit={submitImport}>
-            <label>
-              Импорт курсов
+          <form className="methodist-actions methodist-import" onSubmit={submitImport}>
+            <div className="site-photo__picker">
+              <button className="site-button site-photo__choose" type="button"
+                disabled={busy} onClick={() => importInput.current?.click()}>
+                {file ? 'Выбрать другой файл' : 'Выбрать JSON-файл'}
+              </button>
               <input
+                ref={importInput}
+                hidden
                 type="file"
                 accept=".json,application/json"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => {
+                  const selected = event.currentTarget.files?.[0]
+                  if (selected) setFile(selected)
+                  event.currentTarget.value = ''
+                }}
                 disabled={busy}
               />
-            </label>
+              <small className="methodist-import-filename" role="status">{file?.name ?? 'Импорт курсов · JSON'}</small>
+            </div>
             <button className="dpo-button" type="submit" disabled={busy || !file}>
               Импортировать
             </button>
@@ -239,8 +252,8 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
         {notice && <p className="dpo-card" role="status">{notice}</p>}
         {error && <p className="dpo-notice dpo-notice--error" role="alert">{error}</p>}
 
-        <div className="methodist-layout">
-          <section className="dpo-card methodist-stack" aria-label="Список курсов">
+        <div className={course && showMobileEditor ? 'methodist-layout methodist-layout--editing' : 'methodist-layout'}>
+          <section className="dpo-card methodist-stack methodist-list" aria-label="Список курсов">
             <h2>Список курсов</h2>
 
             <form
@@ -318,8 +331,10 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
           </section>
 
           {course ? (
-            <div className="methodist-stack">
+            <div className="methodist-stack methodist-editor">
               <section className="dpo-card methodist-stack" aria-label="Карточка курса">
+                <button type="button" className="methodist-secondary methodist-mobile-back"
+                  onClick={() => setShowMobileEditor(false)}>К списку курсов</button>
                 <div className="methodist-actions">
                   <h2>{course.title}</h2>
                   <span className="dpo-badge">{courseStatuses[course.status]}</span>
@@ -424,7 +439,7 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
               </section>
             </div>
           ) : (
-            <p className="dpo-card">Выберите курс в списке, чтобы открыть карточку.</p>
+            <p className="dpo-card methodist-editor">Выберите курс в списке, чтобы открыть карточку.</p>
           )}
         </div>
       </div>

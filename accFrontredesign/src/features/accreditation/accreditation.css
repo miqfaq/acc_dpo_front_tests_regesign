@@ -99,3 +99,21 @@
   color: inherit;
   font: inherit;
 }
+.accreditation-result {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: clamp(10px, 3vw, 24px);
+  width: fit-content;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #edf3fb;
+  color: #234367;
+}
+.accreditation-result dt { font-size: 14px; }
+.accreditation-result dd { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.accreditation-result::before { content: '→' / ''; grid-column: 2; grid-row: 1; }
+.accreditation-result > div:first-child { grid-column: 1; grid-row: 1; }
+.accreditation-result > div:last-child { grid-column: 3; grid-row: 1; }
+.accreditation-result__link { display: inline-block; text-decoration: none; }

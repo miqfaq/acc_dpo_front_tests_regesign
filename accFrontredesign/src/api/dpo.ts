@@ -21,11 +21,11 @@ export class DpoApiError extends Error {
   }
 }
 
-export async function requestDpo<T>(
+export async function requestDpoResponse(
   path: string,
   options: { method: 'GET' } | { method: 'POST' | 'PATCH'; body: unknown },
-): Promise<T> {
-  const headers = new Headers({ Accept: 'application/json' })
+): Promise<Response> {
+  const headers = new Headers()
 
   if (options.method !== 'GET') {
     headers.set('Content-Type', 'application/json')
@@ -52,7 +52,14 @@ export async function requestDpo<T>(
     throw new DpoApiError(response.status, message)
   }
 
-  return (await response.json()) as T
+  return response
+}
+
+export async function requestDpo<T>(
+  path: string,
+  options: Parameters<typeof requestDpoResponse>[1],
+): Promise<T> {
+  return (await (await requestDpoResponse(path, options)).json()) as T
 }
 
 export function getDpoHealth(): Promise<DpoHealth> {

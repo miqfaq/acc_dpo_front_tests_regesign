@@ -4,6 +4,7 @@ import type { Recommendation, RecommendedCourse } from '../../api/dpo.types'
 import { demoRecommendation } from './demoRecommendation'
 import { MyTraining } from './MyTraining'
 import { useTraining } from './useTraining'
+import { SiteBrand } from '../site/SiteBrand'
 import './dpo-recommendations.css'
 
 type RecommendationResult = Pick<
@@ -56,7 +57,7 @@ function CourseCard({
   onEnroll: () => void
 }) {
   return (
-    <article className="dpo-card dpo-course">
+    <article className={course.label === 'best' ? 'dpo-card dpo-course dpo-course--best' : 'dpo-card dpo-course'}>
       <div className="dpo-course__heading">
         <div>
           <p className="dpo-muted">{course.provider}</p>
@@ -64,7 +65,7 @@ function CourseCard({
         </div>
 
         {course.label === 'best' && (
-          <span className="dpo-badge">Рекомендуем первым</span>
+          <span className="dpo-badge dpo-course__priority">Рекомендуем первым</span>
         )}
       </div>
 
@@ -149,13 +150,12 @@ export function DpoRecommendationsPage({
       {standalone && (
         <header className="dpo-header">
           <div className="dpo-header__inner">
-            <strong>Accreditation Zone</strong>
-            <span>Платформа профессионального развития</span>
+            <SiteBrand />
           </div>
         </header>
       )}
 
-      <div className="dpo-content">
+      <div className="dpo-content dpo-content--wide">
         <div className="dpo-section-switch" role="group" aria-label="Раздел ДПО">
           <button
             type="button"

@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { DpoApiError } from '../../api/dpo'
-import { getHrReport, type HrReport, type HrReportQuery } from '../../api/dpoHr'
+import { exportHrReport, getHrReport, type HrReport, type HrReportQuery } from '../../api/dpoHr'
 import type { EnrollmentStatus } from '../../api/dpo.types'
 import { getDemoHrReport } from './demoHrReport'
 import '../dpo/dpo-recommendations.css'
 import './hr-report.css'
+import { SiteBrand } from '../site/SiteBrand'
+import { SiteIcon } from '../site/SiteIcon'
+import { EnrollmentStatusBadge } from '../dpo/EnrollmentStatusBadge'
 
 const PAGE_SIZE = 10
 const initialQuery: HrReportQuery = { limit: PAGE_SIZE, offset: 0 }
@@ -22,12 +25,6 @@ type ReportView =
   | { status: 'error'; message: string }
   | { status: 'ready'; report: HrReport }
 
-const statusLabels: Record<EnrollmentStatus, string> = {
-  enrolled: 'Записан',
-  in_progress: 'В процессе',
-  completed: 'Завершён',
-}
-
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'short',
   timeStyle: 'short',
@@ -42,7 +39,7 @@ function formatDate(value: string | null): string {
 function getErrorMessage(error: unknown): string {
   if (error instanceof DpoApiError) {
     if (error.status === 401) return 'Войдите в систему, чтобы открыть отчёт.'
-    if (error.status === 403) return 'Отчёт доступен только HR.'
+    if (error.status === 403) return 'Отчёт доступен HR и администратору.'
     return error.message
   }
 
@@ -59,6 +56,8 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
   const [query, setQuery] = useState<HrReportQuery>(initialQuery)
   const [view, setView] = useState<ReportView>({ status: 'loading' })
   const [validationError, setValidationError] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
   const loading = view.status === 'loading'
 
   useEffect(() => {
@@ -77,8 +76,27 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
   }, [demo, query])
 
   function loadReport(nextQuery: HrReportQuery) {
+    setExportError('')
     setView({ status: 'loading' })
     setQuery(nextQuery)
+  }
+
+  async function downloadReport() {
+    setExporting(true)
+    setExportError('')
+    try {
+      const file = await exportHrReport(query)
+      const url = URL.createObjectURL(file)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'training-report.xlsx'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      setExportError(error instanceof DpoApiError ? getErrorMessage(error) : 'Не удалось скачать Excel.')
+    } finally {
+      setExporting(false)
+    }
   }
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
@@ -114,13 +132,12 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
       {standalone && (
         <header className="dpo-header">
           <div className="dpo-header__inner">
-            <strong>Accreditation Zone</strong>
-            <span>Платформа профессионального развития</span>
+            <SiteBrand />
           </div>
         </header>
       )}
 
-      <div className="dpo-content">
+      <div className="dpo-content dpo-content--wide">
         <div className="dpo-card hr-stack">
           <div>
             <h1 id="hr-title">Отчёт по обучению</h1>
@@ -202,13 +219,24 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
         {view.status === 'ready' && (
           <section className="dpo-card hr-stack" aria-labelledby="hr-results-title">
             <h2 id="hr-results-title">Записи на обучение</h2>
+            <div className="hr-export">
             <p className="dpo-muted" role="status">
               Найдено записей: {view.report.total}
             </p>
+            {!demo && (
+              <button className="dpo-button hr-export__button" type="button" disabled={exporting || view.report.total === 0}
+                onClick={() => void downloadReport()}>
+                <SiteIcon name="download" />
+                {exporting ? 'Готовим Excel…' : 'Скачать Excel'}
+              </button>
+            )}
+            </div>
+            {exportError && <p className="dpo-notice dpo-notice--error" role="alert">{exportError}</p>}
 
             {view.report.items.length === 0 ? (
               <p className="dpo-notice">По этим фильтрам записей нет.</p>
             ) : (
+              <>
               <div className="hr-table-wrap" role="region" aria-label="Таблица записей" tabIndex={0}>
                 <table className="hr-table">
                   <thead>
@@ -231,7 +259,7 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
                           {row.course_title}
                           <div className="dpo-muted">Курс № {row.course_id}</div>
                         </td>
-                        <td><span className="dpo-badge">{statusLabels[row.status]}</span></td>
+                        <td><EnrollmentStatusBadge status={row.status} /></td>
                         <td>{formatDate(row.created_at)}</td>
                         <td>{formatDate(row.started_at)}</td>
                         <td>{formatDate(row.completed_at)}</td>
@@ -240,6 +268,23 @@ export function HrReportPage({ demo = false, standalone = false }: Props) {
                   </tbody>
                 </table>
               </div>
+              <ul className="hr-mobile-list" aria-label="Записи на обучение">
+                {view.report.items.map((row) => (
+                  <li key={row.id}>
+                    <strong>{row.course_title}</strong>
+                    <EnrollmentStatusBadge status={row.status} />
+                    <dl>
+                      <div><dt>№ записи</dt><dd>{row.id}</dd></div>
+                      <div><dt>№ курса</dt><dd>{row.course_id}</dd></div>
+                      <div className="hr-mobile-list__employee"><dt>Сотрудник</dt><dd>{row.user_id}</dd></div>
+                      <div><dt>Дата записи</dt><dd>{formatDate(row.created_at)}</dd></div>
+                      <div><dt>Начало</dt><dd>{formatDate(row.started_at)}</dd></div>
+                      <div><dt>Завершение</dt><dd>{formatDate(row.completed_at)}</dd></div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              </>
             )}
 
             {(query.offset > 0 || view.report.total > query.limit) && (

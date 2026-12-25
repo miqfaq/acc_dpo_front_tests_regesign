@@ -11,7 +11,11 @@ export type SessionProfile = {
   position?: string | null
   area?: string | null
   target_role?: string | null
+  photo?: string | null
 }
+
+export type ProfileDetails = Pick<SessionProfile,
+  'firstName' | 'lastName' | 'midName' | 'department' | 'position' | 'area' | 'target_role'>
 
 export class AuthApiError extends Error {
   readonly status: number
@@ -69,6 +73,77 @@ async function getProfile(): Promise<SessionProfile> {
   return payload as SessionProfile
 }
 
+export async function saveProfilePhoto(photo: string): Promise<SessionProfile> {
+  const profile = await readSession()
+  if (!profile) throw new Error('Войдите снова, чтобы сохранить фото.')
+
+  // The API updates the complete profile, so read current values before saving.
+  const { uid, role, firstName, lastName, midName, department, position, area, target_role } = profile
+  const fields = { firstName, lastName, midName, department, position, area, target_role }
+  if (Object.values(fields).some((value) => typeof value !== 'string')) {
+    throw new Error('Сервис вернул неполный профиль. Фото пока нельзя сохранить.')
+  }
+
+  const response = await request('/profile/updateUser', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ uid, role, ...fields, photo }),
+  })
+  if (response.status === 204) throw new Error('Сервис не нашёл профиль для сохранения.')
+
+  const saved = await getProfile()
+  if (saved.uid !== uid || saved.photo !== photo) {
+    throw new Error('Сервис не подтвердил сохранение фото. Обновите страницу и проверьте профиль.')
+  }
+  return saved
+}
+
+export async function saveProfileDetails(
+  current: SessionProfile,
+  changes: ProfileDetails,
+): Promise<SessionProfile> {
+  const profile = await readSession()
+  if (!profile || profile.uid !== current.uid || profile.role !== current.role) {
+    throw new Error('Сессия или роль изменилась. Обновите страницу и войдите снова.')
+  }
+  const fields = {
+    firstName: changes.firstName ?? profile.firstName ?? '',
+    lastName: changes.lastName ?? profile.lastName ?? '',
+    midName: changes.midName ?? profile.midName ?? '',
+    department: changes.department ?? profile.department ?? '',
+    position: changes.position ?? profile.position ?? '',
+    area: (profile.role === 'user' ? changes.area ?? profile.area : profile.area) ?? '',
+    target_role: (profile.role === 'user' ? changes.target_role ?? profile.target_role : profile.target_role) ?? '',
+  }
+
+  const response = await request('/profile/updateUser', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ uid: profile.uid, role: profile.role, ...fields, photo: profile.photo ?? '' }),
+  })
+  if (response.status === 204) throw new Error('Сервис не нашёл профиль для сохранения.')
+
+  const saved = await getProfile()
+  if (saved.uid !== profile.uid || Object.entries(fields).some(([key, value]) => (
+    (saved[key as keyof ProfileDetails] ?? '') !== value
+  ))) {
+    throw new Error('Сервис не подтвердил сохранение данных. Обновите страницу и проверьте профиль.')
+  }
+  return saved
+}
+
+export async function register(login: string, password: string): Promise<void> {
+  await request('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login, password }),
+  })
+}
+
+export async function signOut(): Promise<void> {
+  await request('/auth/logout', { method: 'POST' })
+}
+
 export async function signIn(
   login: string,
   password: string,
@@ -90,7 +165,7 @@ export async function signIn(
     return await getProfile()
   } catch (error) {
     if (error instanceof AuthApiError && error.status === 401) {
-      throw new Error('Вход прошёл, но браузер не передал сессию. Откройте сайт через localhost и попробуйте снова.')
+      throw new Error('Вход прошёл, но браузер не передал сессию. Обновите страницу и попробуйте снова.')
     }
     throw error
   }

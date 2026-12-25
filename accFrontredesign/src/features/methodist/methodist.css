@@ -1,3 +1,5 @@
+.methodist-mobile-back { display: none; }
+
 .methodist-layout {
   display: grid;
   grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
@@ -12,12 +14,24 @@
   min-width: 0;
 }
 
+.methodist-import-filename {
+  color: #5c6b81;
+  max-width: min(100%, 32ch);
+  overflow-wrap: anywhere;
+}
+
 .methodist-actions,
 .methodist-range {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.methodist-import { align-items: flex-start; }
+.methodist-import .site-photo__choose {
+  font: inherit;
+  font-weight: 600;
 }
 
 .methodist-fields {
@@ -102,6 +116,9 @@ fieldset.methodist-stack {
 }
 
 @media (max-width: 760px) {
+  .methodist-layout:not(.methodist-layout--editing) > .methodist-editor,
+  .methodist-layout--editing > .methodist-list { display: none; }
+  .methodist-mobile-back { display: block; justify-self: start; }
   .methodist-layout,
   .methodist-fields {
     grid-template-columns: minmax(0, 1fr);

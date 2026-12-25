@@ -18,7 +18,7 @@
   background: var(--dpo-bg);
   color: var(--dpo-text);
   color-scheme: light;
-  font: 16px/1.5 Roboto, 'Segoe UI', Arial, sans-serif;
+  font: inherit;
   text-align: left;
   letter-spacing: normal;
 }
@@ -33,22 +33,12 @@
   box-sizing: border-box;
 }
 
-.dpo-header {
-  background: linear-gradient(110deg, var(--dpo-blue-dark), var(--dpo-blue));
-  color: #fff;
-}
-
 .dpo-header__inner {
   display: grid;
   gap: 2px;
   max-width: 1440px;
   margin: 0 auto;
   padding: 14px 30px;
-}
-
-.dpo-header__inner span {
-  color: #e0e9f8;
-  font-size: 13px;
 }
 
 .dpo-content {
@@ -58,6 +48,10 @@
   margin: 0 auto;
   padding: 28px 24px 40px;
 }
+
+.dpo-content--wide { width: min(100%, 1536px); }
+.dpo-course-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+.dpo-course { min-width: 0; overflow-wrap: anywhere; }
 
 .dpo-page h1,
 .dpo-page h2,
@@ -152,6 +146,24 @@
   background: var(--dpo-blue-light);
   font-size: 13px;
 }
+
+.dpo-card.dpo-course--best { border-color: #7899c5; }
+.dpo-course__priority { font-weight: 700; }
+.dpo-course > .dpo-course-actions { align-self: end; }
+
+.enrollment-status {
+  display: inline-block;
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #edf0f4;
+  color: #3d4a59;
+}
+.enrollment-status--in_progress { background: #e2edff; color: #214c85; }
+.enrollment-status--completed { background: #e1f2e8; color: #21583b; }
 
 .dpo-course__reason,
 .dpo-notice {

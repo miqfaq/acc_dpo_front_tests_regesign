@@ -1,15 +1,9 @@
 import type {
   Enrollment,
   EnrollmentNextStatus,
-  EnrollmentStatus,
 } from '../../api/dpo.types'
 import { CourseReassessment } from './CourseReassessment'
-
-const statusLabels: Record<EnrollmentStatus, string> = {
-  enrolled: 'Записан',
-  in_progress: 'В процессе',
-  completed: 'Завершён',
-}
+import { EnrollmentStatusBadge } from './EnrollmentStatusBadge'
 
 type MyTrainingProps = {
   records: Enrollment[]
@@ -66,7 +60,7 @@ export function MyTraining({
           <article className="dpo-card dpo-training-record" key={record.id}>
             <div>
               <h3>{courseTitles[record.course_id] ?? `Курс № ${record.course_id}`}</h3>
-              <p className="dpo-muted">{statusLabels[record.status]}</p>
+              <EnrollmentStatusBadge status={record.status} />
             </div>
 
             {record.status === 'enrolled' && (

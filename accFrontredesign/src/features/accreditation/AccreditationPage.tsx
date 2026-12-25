@@ -271,19 +271,18 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
           {result ? (
             <div className="accreditation-stack">
               <h2>Тест принят</h2>
-              <p><strong>{result.skillName}</strong></p>
-              <p>Рейтинг до теста: {result.before}</p>
-              <p>
-                {result.current === null
-                  ? 'Актуальный рейтинг пока недоступен.'
-                  : `Актуальный рейтинг навыка: ${result.current}`}
-              </p>
+              <h3>{result.skillName}</h3>
+              <dl className="accreditation-result">
+                <div><dt>Было</dt><dd>{result.before}</dd></div>
+                <div><dt>Стало</dt><dd>{result.current ?? '—'}</dd></div>
+              </dl>
+              {result.current === null && <p className="dpo-muted" role="status">Новый рейтинг пока недоступен.</p>}
 
               <div className="accreditation-actions">
-                <a className="dpo-link" href={demo ? '/dpo?demo=1' : '/dpo'}>
+                <a className="dpo-button accreditation-result__link" href={demo ? '/dpo?demo=1' : '/dpo'}>
                   Перейти к подбору курсов
                 </a>
-                <button className="dpo-button" type="button" disabled={busy} onClick={backToList}>
+                <button className="accreditation-secondary" type="button" disabled={busy} onClick={backToList}>
                   К списку навыков
                 </button>
               </div>
