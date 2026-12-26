@@ -55,6 +55,7 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
   const [editorRevision, setEditorRevision] = useState(0)
   const [suggestions, setSuggestions] = useState<MarkupSuggestion[]>([])
   const [file, setFile] = useState<File | null>(null)
+  const [importPreview, setImportPreview] = useState<unknown[] | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
@@ -120,18 +121,17 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
     }))
   }
 
-  function submitImport(event: FormEvent<HTMLFormElement>) {
+  function reviewImport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const selectedFile = file
-    const form = event.currentTarget
-    if (!selectedFile) return
+    if (!selectedFile || busy) return
 
     void run(async () => {
       const contents = await selectedFile.text()
       let parsed: unknown
 
       try {
-        parsed = JSON.parse(contents)
+        parsed = JSON.parse(contents.replace(/^\uFEFF/, ''))
       } catch {
         throw new Error('Не удалось прочитать JSON. Проверьте формат файла.')
       }
@@ -140,8 +140,26 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
         throw new Error('В файле должен быть непустой список курсов.')
       }
 
-      const result = await api.importCourses(parsed)
-      form.reset()
+      const invalidIndex = parsed.findIndex((item: unknown) => {
+        if (typeof item !== 'object' || item === null || Array.isArray(item)) return true
+        const course = item as Record<string, unknown>
+        return ![course.external_id, course.title, course.url, course.provider].every(
+          (value) => typeof value === 'string' && value.trim(),
+        ) || !Array.isArray(course.ranges) || !course.ranges.length
+      })
+      if (invalidIndex >= 0) {
+        throw new Error(`Проверьте курс №${invalidIndex + 1}: нужны ID, название, ссылка, площадка и диапазоны навыков.`)
+      }
+      setImportPreview(parsed)
+    })
+  }
+
+  function submitImport() {
+    if (!importPreview || busy) return
+
+    void run(async () => {
+      const result = await api.importCourses(importPreview)
+      setImportPreview(null)
       setFile(null)
       setCourse(null)
       setSuggestions([])
@@ -218,11 +236,11 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
         <div className="dpo-card methodist-stack">
           <div>
             <h1 id="methodist-title">Каталог курсов</h1>
-            <p className="dpo-muted">Кабинет методиста</p>
             {demo && <p className="dpo-demo">Деморежим · изменения не сохраняются в ДПО</p>}
           </div>
 
-          <form className="methodist-actions methodist-import" onSubmit={submitImport}>
+          <h2>Импорт курсов</h2>
+          <form className="methodist-actions methodist-import" onSubmit={reviewImport}>
             <div className="site-photo__picker">
               <button className="site-button site-photo__choose" type="button"
                 disabled={busy} onClick={() => importInput.current?.click()}>
@@ -235,17 +253,40 @@ export function MethodistPage({ demo = false, standalone = false }: Props) {
                 accept=".json,application/json"
                 onChange={(event) => {
                   const selected = event.currentTarget.files?.[0]
-                  if (selected) setFile(selected)
+                  if (selected) {
+                    setFile(selected)
+                    setImportPreview(null)
+                    setError('')
+                    setNotice('')
+                  }
                   event.currentTarget.value = ''
                 }}
                 disabled={busy}
               />
-              <small className="methodist-import-filename" role="status">{file?.name ?? 'Импорт курсов · JSON'}</small>
+              <small className="methodist-import-filename" role="status">{file?.name ?? 'JSON-файл со списком курсов'}</small>
             </div>
-            <button className="dpo-button" type="submit" disabled={busy || !file}>
-              Импортировать
-            </button>
+            {importPreview ? (
+              <div className="site-admin-confirm">
+                <p role="status">Готово к добавлению: {importPreview.length}.</p>
+                <button className="dpo-button" type="button" disabled={busy} onClick={submitImport}>
+                  Импортировать курсы
+                </button>
+              </div>
+            ) : (
+              <button className="dpo-button" type="submit" disabled={busy || !file}>Проверить список</button>
+            )}
           </form>
+          <details className="site-import-example">
+            <summary>Посмотреть пример JSON</summary>
+            <pre>{JSON.stringify([{
+              external_id: 'example-sql',
+              title: 'Основы SQL',
+              url: 'https://example.com/sql',
+              provider: 'Учебная платформа',
+              direction: 'BACKEND',
+              ranges: [{ skill: 'SQL', from_level: 0, to_level: 40 }],
+            }], null, 2)}</pre>
+          </details>
         </div>
 
         {busy && <p className="dpo-muted" role="status">Выполняем запрос…</p>}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { assignRole, assignableRoles, type AssignableRole } from '../../api/accreditationAdmin'
 import { AuthApiError } from '../../api/accreditationAuth'
+import { QuestionImport } from './QuestionImport'
 
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 
@@ -86,6 +87,7 @@ export function AdminRolesPage({ adminUid }: { adminUid: string }) {
           {accepted && <p role="status"><strong>Запрос принят.</strong> Чтобы обновить доступ, пользователю нужно войти заново.</p>}
         </form>
       </div>
+      <QuestionImport />
     </section>
   )
 }

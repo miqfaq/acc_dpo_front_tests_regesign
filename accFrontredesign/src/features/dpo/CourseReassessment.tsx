@@ -27,7 +27,10 @@ function formatDelta(delta: number): string {
   return delta > 0 ? `+${delta}` : String(delta)
 }
 
-function SkillResult({ item }: { item: SkillReassessment }) {
+function SkillResult({ item, demo }: { item: SkillReassessment; demo: boolean }) {
+  const query = new URLSearchParams({ retest: item.skill })
+  if (demo) query.set('demo', '1')
+
   return (
     <li className="dpo-reassessment__skill">
       <strong>{item.skill}</strong>
@@ -46,6 +49,11 @@ function SkillResult({ item }: { item: SkillReassessment }) {
             <p className="dpo-muted">Исходный балл: {item.before_level}</p>
           )}
           <p className="dpo-muted">{statusMessages[item.status]}</p>
+          {item.status === 'awaiting_retest' && (
+            <a className="dpo-link" href={`/accreditation?${query}`}>
+              Пройти повторный тест
+            </a>
+          )}
         </>
       )}
     </li>
@@ -122,7 +130,7 @@ export function CourseReassessment({
           ) : (
             <ul className="dpo-reassessment__skills">
               {view.result.skills.map((item) => (
-                <SkillResult key={item.skill} item={item} />
+                <SkillResult key={item.skill} item={item} demo={demo} />
               ))}
             </ul>
           )}

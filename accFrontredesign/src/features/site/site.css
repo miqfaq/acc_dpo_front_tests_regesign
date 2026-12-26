@@ -229,6 +229,13 @@
 .site-button:hover { background: #194783; }
 .site-button:disabled { opacity: 0.65; cursor: default; }
 .site-admin-form { max-width: 500px; }
+.site-question-import { margin-top: 16px; }
+.site-question-import h2 { margin: 0; }
+.site-import-example { min-width: 0; }
+.site-import-example summary { cursor: pointer; }
+.site-import-example pre,
+.site-question-import small { overflow-wrap: anywhere; }
+.site-import-example pre { white-space: pre-wrap; }
 .site-admin-form > button { justify-self: start; }
 .site-admin-form p { margin: 0; }
 .site-admin-confirm {

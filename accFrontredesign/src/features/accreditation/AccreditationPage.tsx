@@ -43,7 +43,20 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'Не удалось выполнить запрос.'
 }
 
+async function loadAttempt(record: Accreditation, demo: boolean): Promise<Attempt> {
+  const questions = demo
+    ? (record.skill === 'SQL' ? demoSqlQuestions : demoQuestions)
+    : await getTestQuestions(record.uid)
+
+  if (questions.length === 0) {
+    throw new Error('Сервис пока не выдал вопросы по этому навыку.')
+  }
+
+  return { accreditation: record, questions, id: crypto.randomUUID() }
+}
+
 export function AccreditationPage({ demo = false }: { demo?: boolean }) {
+  const retest = new URLSearchParams(window.location.search).get('retest')?.trim().toUpperCase()
   const [records, setRecords] = useState<Accreditation[]>([])
   const [dictionary, setDictionary] = useState<Competency[]>([])
   const [attempt, setAttempt] = useState<Attempt | null>(null)
@@ -57,18 +70,33 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
 
   useEffect(() => {
     let active = true
+    const demoRecords = retest === 'SQL'
+      ? [{ ...demoAccreditation, skill: 'SQL' }]
+      : [demoAccreditation]
     const load = demo
       ? Promise.resolve<[Accreditation[], Competency[]]>([
-          [demoAccreditation],
+          demoRecords,
           demoCompetencies,
         ])
       : Promise.all([listAccreditations(), getCompetencies()])
 
     void load
-      .then(([items, competencies]) => {
+      .then(async ([items, competencies]) => {
         if (!active) return
         setRecords(items)
         setDictionary(competencies)
+        if (!retest) return
+
+        const matching = items.filter((record) => record.skill.toUpperCase() === retest)
+        if (matching.length !== 1) {
+          setError(matching.length === 0
+            ? 'Этот навык не найден в вашей аккредитации. Выберите навык из списка.'
+            : 'Нашлось несколько тестов по этому навыку. Выберите нужный из списка.')
+          return
+        }
+
+        const next = await loadAttempt(matching[0], demo)
+        if (active) setAttempt(next)
       })
       .catch((reason) => {
         if (active) setError(messageOf(reason))
@@ -78,7 +106,7 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
       })
 
     return () => { active = false }
-  }, [demo])
+  }, [demo, retest])
 
   function skillName(record: Accreditation) {
     return findCompetency(dictionary, record.skill, record.direction)?.name
@@ -161,19 +189,11 @@ export function AccreditationPage({ demo = false }: { demo?: boolean }) {
     setNotice('')
 
     try {
-      const questions = demo
-        ? (record.skill === 'SQL' ? demoSqlQuestions : demoQuestions)
-        : await getTestQuestions(record.uid)
-
-      if (questions.length === 0) {
-        setError('Сервис пока не выдал вопросы по этому навыку.')
-        return
-      }
-
+      const next = await loadAttempt(record, demo)
       setSelected({})
       setPrepared(null)
       setResult(null)
-      setAttempt({ accreditation: record, questions, id: crypto.randomUUID() })
+      setAttempt(next)
     } catch (reason) {
       setError(messageOf(reason))
     } finally {
